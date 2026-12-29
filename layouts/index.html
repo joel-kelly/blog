@@ -40,7 +40,13 @@
     </blockquote>
     {{- end }}
     
-    {{- if .Content }}
+    {{- /* Posts with a <!--more--> marker show only the part above it */}}
+    {{- if strings.Contains .RawContent "<!--more-->" }}
+    <div class="entry-content">
+      {{ .Summary }}
+      <p><a href="{{ .Permalink }}">Read more →</a></p>
+    </div>
+    {{- else if .Content }}
     <div class="entry-content">
       {{ .Content }}
     </div>

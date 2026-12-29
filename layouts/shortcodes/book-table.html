@@ -1,0 +1,45 @@
+{{- /* Usage: {{< book-table "books.csv" >}}, with the CSV next to the post's index.md.
+       The first row names the columns. Comma- and tab-separated files both work. */ -}}
+{{- $name := .Get 0 | default "books.csv" -}}
+{{- $file := .Page.Resources.Get $name -}}
+{{- if not $file }}{{ errorf "book-table: %q not found: %s" $name .Position }}{{ end -}}
+{{- $text := strings.TrimPrefix "\ufeff" $file.Content -}}
+{{- $delim := cond (in (index (split $text "\n") 0) "\t") "\t" "," -}}
+{{- $rows := $text | transform.Unmarshal (dict "format" "csv" "delimiter" $delim) -}}
+{{- $head := index $rows 0 -}}
+<div class="book-table">
+<table class="sortable">
+<thead><tr>{{ range $head }}<th scope="col">{{ strings.TrimSpace . }}</th>{{ end }}</tr></thead>
+<tbody>
+{{- range after 1 $rows }}
+{{- if strings.TrimSpace (delimit . "") }}{{/* skip blank spreadsheet rows */}}
+<tr>
+{{- range $i, $raw := . }}
+{{- $col := index $head $i | strings.TrimSpace | lower }}
+{{- $v := strings.TrimSpace $raw }}
+{{- if and $v (in $col "date") }}
+  {{- /* 2026/12/05 (StoryGraph) or 12/5/2026 (spreadsheet) -> 2026-12-05 */}}
+  {{- $iso := replace $v "/" "-" }}
+  {{- with findRESubmatch `^(\d{1,2})-(\d{1,2})-(\d{4})$` $iso }}
+    {{- $m := index . 0 }}
+    {{- $iso = printf "%s-%02s-%02s" (index $m 3) (index $m 1) (index $m 2) }}
+  {{- end }}
+  {{- if findRE `^\d{4}-\d{2}-\d{2}$` $iso }}
+    {{- $d := time.AsTime $iso }}
+<td data-sort="{{ $iso }}"><time datetime="{{ $iso }}">{{ $d.Format "Jan 2, 2006" }}</time></td>
+  {{- else }}
+    {{- warnf "book-table: unrecognised date %q in %s" $v $name }}
+<td>{{ $v }}</td>
+  {{- end }}
+{{- else if in (slice "format" "read status") $col }}
+<td>{{ replace $v "-" " " | strings.FirstUpper }}</td>
+{{- else }}
+<td>{{ $v }}</td>
+{{- end }}
+{{- end }}
+</tr>
+{{- end }}
+{{- end }}
+</tbody>
+</table>
+</div>

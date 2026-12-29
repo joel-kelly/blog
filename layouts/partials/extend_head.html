@@ -1,0 +1,4 @@
+{{- if and .IsPage (.HasShortcode "book-table") }}
+{{- $js := resources.Get "js/sortable-table.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{- end }}

@@ -1,0 +1,38 @@
+.book-table {
+  overflow-x: auto;
+  margin-bottom: var(--content-gap);
+}
+
+.post-content .book-table table {
+  display: table;
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 0.85em;
+}
+
+.post-content .book-table table th,
+.post-content .book-table table td {
+  min-width: 0;
+  padding: 8px 5px;
+  vertical-align: top;
+}
+
+.book-table th,
+.book-table time {
+  white-space: nowrap;
+}
+
+.book-table th button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.book-table th button::after {
+  content: "↕";
+  margin-inline-start: 4px;
+  opacity: 0.4;
+}
+
+.book-table th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
+.book-table th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }

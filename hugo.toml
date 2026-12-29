@@ -9,6 +9,9 @@ theme = 'PaperMod'
   section = ["HTML", "RSS"]
 
 [params]
+  # Sections shown on the homepage
+  mainSections = ["links", "posts"]
+
   # PaperMod specific settings
   defaultTheme = "auto"
   ShowShareButtons = true
