@@ -1,4 +1,5 @@
 // Click a column header to sort; click again to reverse. Blank cells always go last.
+// Ties (e.g. books in the same tier) are ordered newest first.
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
 function sortKey(cell, column) {
@@ -17,6 +18,9 @@ document.querySelectorAll('table.sortable').forEach((table) => {
   const body = table.tBodies[0];
   const headers = [...table.tHead.rows[0].cells];
 
+  const dateCol = headers.findIndex((h) => /date/i.test(h.textContent));
+  const dateOf = (row) => (dateCol < 0 ? '' : row.cells[dateCol].dataset.sort || '');
+
   headers.forEach((th, i) => {
     const column = th.textContent.trim().toLowerCase();
     const button = document.createElement('button');
@@ -31,8 +35,10 @@ document.querySelectorAll('table.sortable').forEach((table) => {
 
       const rows = [...body.rows].map((row) => ({ row, key: sortKey(row.cells[i], column) }));
       rows.sort((a, b) => {
-        if (!a.key || !b.key) return !a.key - !b.key;
-        return dir * collator.compare(a.key, b.key);
+        const order = !a.key || !b.key
+          ? !a.key - !b.key
+          : dir * collator.compare(a.key, b.key);
+        return order || collator.compare(dateOf(b.row), dateOf(a.row));
       });
       body.append(...rows.map((r) => r.row));
     });
